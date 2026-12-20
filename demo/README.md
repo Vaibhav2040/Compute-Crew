@@ -14,6 +14,8 @@ The Lab runs the same 24 synthetic questions as the backend keyword evaluation.
 Keep evidence.mjs and cases.json synchronized with the backend copies.
 The workflow builds the demo artifact. Publishing to the live site is separate.
 
+Live arXiv searches send the query to the Render search API. The rest of the demo works without that API.
+
 The full application remains on the development branch. It needs a JWT secret,
 MongoDB and optional worker services. Do not deploy the full backend with the
 demo. See the deployment checklist for remaining production controls.

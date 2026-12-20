@@ -269,6 +269,46 @@ function Workspace() {
     [reader, open] = useState(null);
   const [paste, show] = useState(false);
   const [custom, add] = useShelf(prefix + "custom", []);
+  const [remote, setRemote] = useState(null);
+  const [message, notify] = useState("");
+  const request = useRef(null);
+  function reset() {
+    request.current?.abort();
+    setRemote(null);
+    notify("");
+  }
+  async function online() {
+    const q = query.trim();
+    if (!q) return;
+    reset();
+    const ctrl = new AbortController();
+    request.current = ctrl;
+    const timeout = setTimeout(() => ctrl.abort("timeout"), 95000);
+    notify("Searching arXiv. The service may need a moment to start.");
+    try {
+      const response = await fetch(
+        "https://compute-crew-search.onrender.com/api/summary/research-list?q=" +
+          encodeURIComponent(q),
+        { signal: ctrl.signal, credentials: "omit" },
+      );
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (!ctrl.signal.aborted) {
+        setRemote(
+          data.filter((p) => p.title && p.summary && Array.isArray(p.authors)),
+        );
+        search(q);
+        notify("Live arXiv results");
+      }
+    } catch {
+      if (!ctrl.signal.aborted || ctrl.signal.reason === "timeout")
+        notify(
+          "Live search unavailable. You can still search the local collection.",
+        );
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
   const catalog = [...custom, ...papers];
   const filtered = catalog.filter((p) =>
     term
@@ -285,7 +325,8 @@ function Workspace() {
   useEffect(() => {
     if (reader) dialog.current?.showModal();
   }, [reader]);
-  const items = tab === "Saved" ? saved : tab === "Compare" ? pair : filtered;
+  const items =
+    tab === "Saved" ? saved : tab === "Compare" ? pair : (remote ?? filtered);
   const member = (arr, p) => arr.some((a) => key(a) === key(p));
   const change = (arr, p) =>
     member(arr, p) ? arr.filter((a) => key(a) !== key(p)) : [p, ...arr];
@@ -315,7 +356,13 @@ function Workspace() {
           })}
         </nav>
         <div className="cw-bottom">
-          <a href="https://compute-crew.sugaryhinny1026.chatgpt.site/walkthrough.mp4" target="_blank" rel="noreferrer">Walkthrough <OpenInNew /></a>
+          <a
+            href="https://compute-crew.sugaryhinny1026.chatgpt.site/walkthrough.mp4"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Walkthrough <OpenInNew />
+          </a>
           <button onClick={() => toggle(!dark)}>
             {dark ? <LightModeOutlined /> : <DarkModeOutlined />}
             {dark ? "Light" : "Dark"} mode
@@ -357,6 +404,7 @@ function Workspace() {
                 add([p, ...custom]);
                 show(false);
                 type("");
+                reset();
                 search("");
                 go("Discover");
                 open(p);
@@ -395,11 +443,12 @@ function Workspace() {
               ))}
             </svg>
             <h1>Discover research</h1>
-            <p>Explore 20 arXiv papers or add your own abstract.</p>
+            <p>Search your collection or send a query to arXiv.</p>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 {
+                  reset();
                   search(query.trim());
                 }
               }}
@@ -407,15 +456,24 @@ function Workspace() {
               <Search />
               <input
                 type="search"
-                aria-label="Search collection"
+                maxLength={300}
+                aria-label="Search collection or arXiv"
                 value={query}
                 onChange={(e) => type(e.target.value)}
                 placeholder="Topic or keyword"
               />
               <button className="primary">
-                Search <ArrowForward />
+                Search local <ArrowForward />
               </button>
             </form>
+            <button
+              className="primary"
+              style={{ position: "relative", marginTop: 10 }}
+              disabled={!query.trim() || message.startsWith("Searching")}
+              onClick={online}
+            >
+              Search live arXiv <OpenInNew />
+            </button>
           </header>
         ) : (
           <h1>
@@ -428,6 +486,7 @@ function Workspace() {
                   : "Question history"}
           </h1>
         )}
+        {tab === "Discover" && message && <p role="status">{message}</p>}
         {tab === "Discover" && (
           <div className="cw-heading">
             <h2>{term || "Research collection"}</h2>
@@ -437,6 +496,7 @@ function Workspace() {
         {tab === "Discover" && term && (
           <button
             onClick={() => {
+              reset();
               search("");
               type("");
             }}

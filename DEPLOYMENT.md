@@ -9,13 +9,14 @@ release is a separate action.
 
 ## Render search staging
 
-The root render.yaml describes a separate web service on v2/evidence-retrieval.
-Review the Render plan and workspace before applying it. It does not replace the
-existing application or link itself to the static demo. Automatic deploys are
+[compute-crew-search](https://compute-crew-search.onrender.com/healthz) runs on the free plan in Ohio.
+The service was created directly from the development branch. The root render.yaml
+documents the intended configuration. Do not apply it as a second service.
+Review the Render plan and workspace before applying it. The static demo calls it only when visitors choose live search. Automatic deploys are
 off. Only health, arXiv metadata searches and keyword evidence are enabled.
 Rate-limit public traffic before using it for a larger audience.
 
-After deployment set BASE_URL to the returned HTTPS origin and verify the service.
+Set BASE_URL=https://compute-crew-search.onrender.com and verify the service.
 
 ```sh
 curl -fsS "$BASE_URL/healthz"

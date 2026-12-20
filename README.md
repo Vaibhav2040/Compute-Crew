@@ -10,7 +10,7 @@
 2. Select **Show context** to highlight the quote within the original abstract.
 3. Open **Lab**, run the 24 questions and inspect the example about European latency. A study-wide median does not establish a regional result.
 
-The public React demo runs in the browser. It contains 20 arXiv abstracts and accepts pasted text. Saved items stay on the device. The full application adds live arXiv search, PDF processing, accounts, semantic retrieval and optional asynchronous jobs. The public demo does not send text to those services.
+**Search local** filters a starter collection of 20 arXiv abstracts and any papers you add. **Search live arXiv** sends the search query to the [Render search API](https://compute-crew-search.onrender.com/healthz) and retrieves up to 20 papers. The first query may take a minute after inactivity. Saved items, pasted abstracts and keyword matching stay in your browser. The account backend, semantic models and distributed workers run separately and are not part of the public deployment.
 
 ## What changed when we added a model?
 
@@ -97,7 +97,7 @@ npm start --prefix frontend
 
 ```sh
 npm ci --prefix backend/jobs --ignore-scripts
-node --test backend/*.test.mjs backend/jobs/*.test.mjs
+node --test backend/*.test.mjs backend/jobs/*.test.mjs backend/integration/staging.mjs
 node backend/eval/run.mjs --check
 ```
 
