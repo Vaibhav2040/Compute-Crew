@@ -18,4 +18,8 @@ for port in 8081 8082; do
   done
   curl -fsS "http://127.0.0.1:$port/health" >/dev/null
 done
+if [[ ${1:-} == --squad ]]; then
+  node "$(dirname "$0")/squad.mjs" "${2:?Provide dev-v2.0.json}" --live
+  exit
+fi
 node "$(dirname "$0")/run.mjs" --live --check "$@"

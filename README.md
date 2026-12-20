@@ -12,6 +12,19 @@
 
 **Search local** filters a starter collection of 20 arXiv abstracts and any papers you add. **Search live arXiv** sends the search query to the [Render search API](https://compute-crew-search.onrender.com/healthz) and retrieves up to 20 papers. The first query may take a minute after inactivity. Saved items, pasted abstracts and keyword matching stay in your browser. For semantic search, open a paper and choose **Semantic · MiniLM**. The browser downloads about 33 MB on first use and runs MiniLM locally via ONNX Runtime Web. The server-side Qwen evaluation, accounts and Kafka workers run separately. The walkthrough predates this update.
 
+## Retrieval benchmark · 120 questions
+
+On a fixed sample from Stanford SQuAD 2.0, the local AI pipeline found more annotated answers but also returned more unsupported passages. **Keyword search remains the default.** The browser offers MiniLM for exploring candidates. Review the surrounding text before citing a passage.
+
+| Local method | Top passage contains answer ↑ | Unsupported match ↓ | Exact source quotes | Median | p95 |
+|---|---:|---:|---:|---:|---:|
+| Keyword | 27/60 (45%) | 21/60 (35%) | 49/49 | 0.098 ms | 0.248 ms |
+| MiniLM + Qwen 0.5B | 39/60 (65%) | 35/60 (58.3%) | 85/85 | 424 ms | 920 ms |
+
+Each system received a Wikipedia paragraph and a question. These figures measure backend retrieval on that sample. They do not estimate live browser performance or accuracy on scientific papers.
+
+[Scoring and reproduction](backend/eval/SQUAD.md) · [Per-question results](backend/eval/squad-results.json)
+
 ## Evidence checks
 
 The retrieval filter now checks for matching qualifiers such as location and time before returning a passage. In the [updated test](backend/eval/guarded-results.json), unsupported matches fell from 4 to 0 on eight unanswerable questions for MiniLM + Qwen and from 3 to 0 for keyword search. Correct answers held at 14/16 and 11/16 respectively. In a separate targeted synthetic regression set, semantic misses on unanswerable questions fell from 7/8 to 0/8 with 8/8 correct on answerable questions. These small development sets measure the backend only. The browser uses MiniLM alone. Literal checks may reject paraphrases and cannot prove a claim.

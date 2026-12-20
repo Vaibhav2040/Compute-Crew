@@ -1,10 +1,12 @@
 # Evidence evaluation
 
+See the [120-question external benchmark](SQUAD.md) for independent labels. The following sections describe the synthetic tests.
+
 From the repository root run `node backend/eval/run.mjs --check` on Node 24.
 The four synthetic mini-papers have 16 answerable and 8 unanswerable questions.
 Labels are zero-based sentence indexes or null. No external paper data is used.
 
-| Keyword baseline on Node 24.24.0 | Result |
+| Historical keyword baseline before scope checks | Result |
 |---|---|
 | Correct first passage on answerable questions | 11/16 (68.75%) |
 | Returned a passage despite missing evidence | 3/8 (37.5%) |
