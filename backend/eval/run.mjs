@@ -12,6 +12,7 @@ if (live) {
   modes.semantic = (text, question) => semanticAnswer(text, question, models);
 }
 
+const reports = [];
 for (const [mode, retrieve] of Object.entries(modes)) {
   const rows = [];
   for (const {id, sentences, questions} of cases) {
@@ -38,17 +39,18 @@ for (const [mode, retrieve] of Object.entries(modes)) {
   const percentile = p => +times[Math.ceil(p*times.length)-1].toFixed(3);
   const hits = positives.filter(r=>r.correct).length;
   const falseAnswers = negatives.filter(r=>!r.correct).length;
-  console.log(JSON.stringify({
+  reports.push({
     mode, node:process.version, cases:rows.length,
     models:mode === "semantic" ? [process.env.EVIDENCE_EMBED_MODEL,process.env.EVIDENCE_CHAT_MODEL] : undefined,
     hits, answerable:positives.length, falseAnswers, unanswerable:negatives.length,
     verifiedTopQuotes:rows.filter(r=>r.quote).length,
     p50ms:percentile(0.5), p95ms:percentile(0.95),
     failures:rows.filter(r=>!r.correct).map(({ms,...row})=>row)
-  },null,2));
+  });
   if (process.argv.includes("--check") && mode === "keyword") {
     assert.equal(rows.length,24);
     assert.equal(negatives.length,8);
     assert.ok(hits >= 11 && falseAnswers <= 3, "Keyword baseline regression");
   }
 }
+console.log(JSON.stringify(reports, null, 2));

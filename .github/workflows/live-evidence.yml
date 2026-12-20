@@ -1,0 +1,27 @@
+name: Live evidence comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [v2/evidence-retrieval]
+    paths: ['.github/workflows/live-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test backend/*.test.mjs
+      - id: live
+        run: bash backend/eval/live.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-comparison
+          path: ${{ steps.live.outputs.directory }}
+          if-no-files-found: error

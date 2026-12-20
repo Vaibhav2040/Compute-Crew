@@ -33,3 +33,13 @@ Record model digests, machine configuration and cold versus warm runs.
 Timing covers sequential in-memory retrieval including any model calls,
 excluding PDF downloads, extraction and HTTP routing. Nearest-rank p50 and
 p95 are diagnostic only. This is not a load test or an estimate of production cost.
+
+## Reproduce the two-model run with Docker
+
+From the checkout run `bash backend/eval/live.sh` with Docker, curl, Node 24
+and port 11434 free. This downloads both models into a disposable container.
+The script prints a temporary output directory with the machine details,
+model digests and a JSON array of the two reports. The first question includes
+model startup. Image and model tags can change, so compare recorded digests.
+The development branch runs this job when the live workflow file changes.
+Only completed runs upload the evidence-comparison artifact.
