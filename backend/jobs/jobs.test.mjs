@@ -61,3 +61,16 @@ test("retry usage is accumulated, cached work incurs no inference",async()=>{
   }
   assert.equal(n,2);
 });
+test("job status and cache are isolated across owners",async()=>{
+  const service=fixture();
+  for (const owner of ["a","b"]) {
+    const id=await service.submit(input,owner);
+    assert.equal(await service.status(id,"other"),null);
+    assert.equal(await service.status(id),null);
+    await service.processJob(id);
+    assert.equal(await service.status(id,"other"),null);
+    const result=await service.status(id,owner);
+    assert.equal(result.cached,false);
+    assert.equal(result.owner,undefined);
+  }
+});

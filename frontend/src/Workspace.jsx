@@ -33,14 +33,20 @@ const key = (p) => source(p) || p.title;
 async function call(path, signal, body) {
   const r = await fetch(api + path, {
     signal,
+    headers: { Authorization: "Bearer " + localStorage.getItem("token"), ...(body ? {"Content-Type":"application/json"} : {}) },
     ...(body
       ? {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         }
       : {}),
   });
+  if (r.status === 401) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.assign("/login");
+    throw Error("Sign in again");
+  }
   if (!r.ok)
     throw Error(
       r.status === 503

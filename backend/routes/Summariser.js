@@ -230,7 +230,10 @@ function withContext(result,text) {
 
 router.post('/save-summary', async (req, res) => {
     try {
-      const { userId, pdfUrl, summary } = req.body;
+      const { pdfUrl, summary } = req.body ?? {};
+      const userId = req.ownerId;
+      if (req.body?.userId && req.body.userId !== userId) return res.sendStatus(403);
+      if (typeof pdfUrl !== "string" || typeof summary !== "string") return res.sendStatus(400);
   
       if (!userId || !pdfUrl || !summary) {
         return res.status(400).json({ message: 'Missing fields' });
@@ -256,7 +259,8 @@ router.post('/save-summary', async (req, res) => {
 
 router.get('/user-summaries/:userId', async (req, res) => {
     try {
-      const { userId } = req.params;
+      const userId = req.ownerId;
+      if (req.params.userId !== userId) return res.sendStatus(403);
   
       if (!userId) {
         return res.status(400).json({ message: 'User ID is required' });

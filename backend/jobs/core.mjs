@@ -21,43 +21,43 @@ export function analyze({text, question, mode}) {
 }
 
 export function jobs(store, publish, run = analyze, sleep = wait) {
-  async function submit(input) {
+  async function submit(input,owner=null) {
     const id = randomUUID();
-    const record = { state:"queued", attempts:0, input };
+    const record = { state:"queued", attempts:0, owner, input };
     await store.put(id, record);
     try { await publish(id); }
     catch (error) {
-      await store.swap(id, record, {state:"failed", attempts:0, error:"publish_failed"});
+      await store.swap(id, record, {owner,state:"failed", attempts:0, error:"publish_failed"});
       throw error;
     }
     return id;
   }
 
-  async function status(id) {
+  async function status(id,requester=null) {
     const record = await store.read(id);
-    if (!record) return null;
-    const {input, ...publicFields} = record;
+    if (!record || record.owner !== requester) return null;
+    const {input, owner, calls, ...publicFields} = record;
     return {id, ...publicFields};
   }
 
   async function processJob(id) {
     let record = await store.read(id);
     if (!record?.input) return; // expired or terminal message replay
-    const {input} = record;
+    const {input,owner} = record;
     const policy = input.mode==="semantic" ? [
       process.env.EVIDENCE_EMBED_MODEL, process.env.EVIDENCE_CHAT_MODEL,
       process.env.EVIDENCE_ALLOW_OPENAI, process.env.EVIDENCE_OPENAI_MODEL,
       Boolean(process.env.OPENAI_API_KEY)
     ] : [];
     const calls = [...(record.calls ?? [])];
-    const key = createHash("sha256").update(JSON.stringify([input,policy])).digest("hex");
+    const key = createHash("sha256").update(JSON.stringify([owner,input,policy])).digest("hex");
     const cached = await store.cached(key);
     if (cached) {
-      await store.swap(id,record,{state:"completed",attempts:record.attempts,cached:true,result:{...cached,usage:usage(calls)}});
+      await store.swap(id,record,{owner,state:"completed",attempts:record.attempts,cached:true,result:{...cached,usage:usage(calls)}});
       return;
     }
     while (record.attempts < 3) {
-      const active = {state:"running",attempts:record.attempts+1,input,calls:[...calls]};
+      const active = {owner,state:"running",attempts:record.attempts+1,input,calls:[...calls]};
       if (!await store.swap(id,record,active)) return;
       record = active;
       let result;
@@ -70,16 +70,16 @@ export function jobs(store, publish, run = analyze, sleep = wait) {
       }
       calls.push(...(result.usage?.calls ?? []));
       if (result.status === "too_long") {
-        await store.swap(id,record,{state:"failed",attempts:record.attempts,error:"too_long"});
+        await store.swap(id,record,{owner,state:"failed",attempts:record.attempts,error:"too_long"});
         return;
       }
       const {usage: ignored, ...cacheValue} = result;
       await store.save(key,cacheValue);
       result = {...result,usage:usage(calls)};
-      await store.swap(id,record,{state:"completed",attempts:record.attempts,cached:false,result});
+      await store.swap(id,record,{owner,state:"completed",attempts:record.attempts,cached:false,result});
       return;
     }
-    await store.swap(id,record,{state:"failed",attempts:record.attempts,error:"analysis_failed",...(calls.length?{usage:usage(calls)}:{})});
+    await store.swap(id,record,{owner,state:"failed",attempts:record.attempts,error:"analysis_failed",...(calls.length?{usage:usage(calls)}:{})});
   }
   return {submit,status,processJob};
 }

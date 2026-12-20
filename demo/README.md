@@ -1,0 +1,19 @@
+# Compute Crew public demo
+
+[Open the live demo](https://compute-crew.sugaryhinny1026.chatgpt.site)
+
+This static React build runs keyword retrieval in the visitor's browser. It
+ships a 20-paper metadata snapshot from the arXiv API for the query
+[Retrieval augmented generation](https://export.arxiv.org/api/query?search_query=all:Retrieval%20augmented%20generation&max_results=20).
+Authors and source links are included with each abstract. Local additions,
+saved papers and question history use browser storage. Use public text only.
+
+From demo run `npm ci` followed by `npm run build`. Serve the dist directory
+with any static host. No database, tokens or backend are required.
+The Lab runs the same 24 synthetic questions as the backend keyword evaluation.
+Keep evidence.mjs and cases.json synchronized with the backend copies.
+The workflow builds the demo artifact. Publishing to the live site is separate.
+
+The full application remains on the development branch. It needs a JWT secret,
+MongoDB and optional worker services. Do not deploy the full backend with the
+demo. The PDF download path still needs host, redirect and resource controls.

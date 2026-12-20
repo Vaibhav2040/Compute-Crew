@@ -7,7 +7,9 @@ const router = express.Router();
 
 // Register
 router.post("/register", async (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, email, password } = req.body ?? {};
+  if (![name,email,password].every(v=>typeof v === "string" && v.trim()))
+    return res.status(400).json({error:"Missing registration fields"});
   try {
     const exists = await User.findOne({ email });
     if (exists) return res.status(400).json({ error: "Email already exists" });
@@ -23,16 +25,18 @@ router.post("/register", async (req, res) => {
 
 // Login
 router.post("/login", async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body ?? {};
+  if (![email,password].every(v=>typeof v === "string" && v.trim()))
+    return res.status(400).json({error:"Missing credentials"});
   try {
     const user = await User.findOne({ email });
-    if (!user) return res.status(404).json({ error: "User not found" });
+    if (!user) return res.status(401).json({ error: "Invalid credentials" });
 
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) return res.status(401).json({ error: "Invalid credentials" });
 
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: "1d" });
-    res.json({ token, user: user});
+    res.set("Cache-Control","no-store").json({ token, user: { _id:user._id, name:user.name, email:user.email } });
   } catch (err) {
     res.status(500).json({ error: "Login failed" });
   }

@@ -15,3 +15,20 @@ jobs:
       - run: npm ci --prefix backend/jobs --ignore-scripts
       - run: node --test backend/jobs/*.test.mjs
       - run: node backend/eval/run.mjs --check
+  demo:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: cmp backend/evidence.mjs demo/evidence.mjs && cmp backend/eval/cases.json demo/cases.json
+      - run: npm ci --prefix demo --ignore-scripts
+      - run: npm run build --prefix demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compute-crew-demo
+          path: demo/dist
+          if-no-files-found: error

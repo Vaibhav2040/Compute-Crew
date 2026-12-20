@@ -38,7 +38,7 @@ const Summary = () => {
     setLoading(true);
     setError("");
     try {
-      const res = await axios.post(`${process.env.REACT_APP_API_URL}/api/summary/extract-pdf-text`, { pdfUrl });
+      const res = await axios.post(`${process.env.REACT_APP_API_URL}/api/summary/extract-pdf-text`, { pdfUrl }, {headers:{Authorization:"Bearer "+localStorage.getItem("token")}});
       const rawSummary = res?.data?.summary || "No summary generated.";
       const cleaned = cleanSummaryText(rawSummary);
       setSummary(cleaned);
@@ -57,7 +57,7 @@ const Summary = () => {
         userId: userId?._id,
         pdfUrl: secureUrl,
         summary
-      });
+      }, {headers:{Authorization:"Bearer "+localStorage.getItem("token")}});
       console.log("resp: ", res)
       if (res.status === 201) {
         console.log('✅ Summary saved successfully');

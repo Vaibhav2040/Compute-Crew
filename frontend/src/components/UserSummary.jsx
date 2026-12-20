@@ -40,7 +40,7 @@ const UserSummaries = () => {
 
     const fetchSummaries = async () => {
       try {
-        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/summary/user-summaries/${user._id}`);
+        const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/summary/user-summaries/${user._id}`, {headers:{Authorization:"Bearer "+localStorage.getItem("token")}});
         setSummaries(res.data);
       } catch (err) {
         console.error('Error fetching summaries', err);
