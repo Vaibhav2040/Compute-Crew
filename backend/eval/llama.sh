@@ -18,4 +18,4 @@ for port in 8081 8082; do
   done
   curl -fsS "http://127.0.0.1:$port/health" >/dev/null
 done
-node "$(dirname "$0")/run.mjs" --live --check
+node "$(dirname "$0")/run.mjs" --live --check "$@"

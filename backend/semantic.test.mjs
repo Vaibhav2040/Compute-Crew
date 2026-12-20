@@ -38,3 +38,8 @@ test("disabled by default and reject oversized papers before inference",async()=
   assert.equal(localModels({}),null);
   assert.equal((await semanticAnswer("x".repeat(80001),question,null)).status,"too_long");
 });
+test("strong vector match without the requested qualifier skips selection",async()=>{
+  const models={vectors:async input=>input.map(()=>[1,0]),select:()=>assert.fail()};
+  const result=await semanticAnswer("Accuracy was 93%.","Accuracy among infants?",models);
+  assert.equal(result.status,"no_match");
+});

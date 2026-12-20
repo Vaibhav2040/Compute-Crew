@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { findEvidence } from "../evidence.mjs";
 import { localModels, semanticAnswer } from "../semantic.mjs";
 
-const cases = JSON.parse(readFileSync(new URL("./cases.json", import.meta.url)));
+const cases = JSON.parse(readFileSync(new URL(process.argv.includes("--scope") ? "./scope.json" : "./cases.json", import.meta.url)));
 const modes = { keyword: findEvidence };
 const live = process.argv.includes("--live");
 if (live) {
@@ -47,10 +47,10 @@ for (const [mode, retrieve] of Object.entries(modes)) {
     p50ms:percentile(0.5), p95ms:percentile(0.95),
     failures:rows.filter(r=>!r.correct).map(({ms,...row})=>row)
   });
-  if (process.argv.includes("--check") && mode === "keyword") {
+  if (!process.argv.includes("--scope") && process.argv.includes("--check") && mode === "keyword") {
     assert.equal(rows.length,24);
     assert.equal(negatives.length,8);
-    assert.ok(hits >= 11 && falseAnswers <= 3, "Keyword baseline regression");
+    assert.ok(hits >= 11 && falseAnswers === 0, "Keyword baseline regression");
   }
 }
 console.log(JSON.stringify(reports, null, 2));

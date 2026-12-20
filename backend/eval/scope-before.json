@@ -1,0 +1,111 @@
+[
+  {
+    "mode": "keyword",
+    "node": "v24.24.0",
+    "cases": 16,
+    "hits": 8,
+    "answerable": 8,
+    "falseAnswers": 4,
+    "unanswerable": 8,
+    "verifiedTopQuotes": 12,
+    "p50ms": 0.019,
+    "p95ms": 14.081,
+    "failures": [
+      {
+        "id": "storage",
+        "question": "What was the cache hit rate in Argentina?",
+        "gold": null,
+        "quote": "The cache hit rate was 70% in Brazil.",
+        "correct": false
+      },
+      {
+        "id": "sleep",
+        "question": "What was sleep duration among infants?",
+        "gold": null,
+        "quote": "Sleep duration averaged eight hours among teenagers.",
+        "correct": false
+      },
+      {
+        "id": "sleep",
+        "question": "Did sleep duration increase before treatment?",
+        "gold": null,
+        "quote": "Sleep duration increased after treatment.",
+        "correct": false
+      },
+      {
+        "id": "models",
+        "question": "What was precision on the development set?",
+        "gold": null,
+        "quote": "The model achieved 86% precision on the training set.",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "mode": "semantic",
+    "node": "v24.24.0",
+    "cases": 16,
+    "models": [
+      "all-MiniLM-L6-v2",
+      "Qwen2.5-0.5B-Instruct"
+    ],
+    "hits": 8,
+    "answerable": 8,
+    "falseAnswers": 7,
+    "unanswerable": 8,
+    "verifiedTopQuotes": 15,
+    "p50ms": 255.783,
+    "p95ms": 493.121,
+    "failures": [
+      {
+        "id": "storage",
+        "question": "What was the cache hit rate in Argentina?",
+        "gold": null,
+        "quote": "The cache hit rate was 70% in Brazil.",
+        "correct": false
+      },
+      {
+        "id": "storage",
+        "question": "How fast were reads in Norway?",
+        "gold": null,
+        "quote": "Reads finished in 12 milliseconds.",
+        "correct": false
+      },
+      {
+        "id": "sleep",
+        "question": "What was sleep duration among infants?",
+        "gold": null,
+        "quote": "Sleep duration increased after treatment.",
+        "correct": false
+      },
+      {
+        "id": "sleep",
+        "question": "Did sleep duration increase before treatment?",
+        "gold": null,
+        "quote": "Sleep duration increased after treatment.",
+        "correct": false
+      },
+      {
+        "id": "transport",
+        "question": "Did bus traffic fall during rush hour?",
+        "gold": null,
+        "quote": "Bus traffic fell during school holidays.",
+        "correct": false
+      },
+      {
+        "id": "transport",
+        "question": "How long were rail delays in 2021?",
+        "gold": null,
+        "quote": "Rail delays reached 18 minutes in 2024.",
+        "correct": false
+      },
+      {
+        "id": "models",
+        "question": "What was precision on the development set?",
+        "gold": null,
+        "quote": "Precision reached 77% on the test set.",
+        "correct": false
+      }
+    ]
+  }
+]

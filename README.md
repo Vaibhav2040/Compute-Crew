@@ -2,7 +2,7 @@
 
 **Find the passage behind a research claim.** Search an abstract, inspect the matching sentence in context, and compare it with another paper. The evaluation lab shows where a correctly quoted sentence can still be the wrong answer.
 
-[Try the public demo](https://compute-crew.sugaryhinny1026.chatgpt.site) · [Watch the 38-second walkthrough](https://compute-crew.sugaryhinny1026.chatgpt.site/walkthrough.mp4) · [Inspect the model results](backend/eval/local-results.json)
+[Try the public demo](https://compute-crew.sugaryhinny1026.chatgpt.site) · [Watch the 38-second walkthrough](https://compute-crew.sugaryhinny1026.chatgpt.site/walkthrough.mp4) · [Inspect the model results](backend/eval/guarded-results.json)
 
 ## Try it in a minute
 
@@ -10,9 +10,15 @@
 2. Select **Show context** to highlight the quote within the original abstract.
 3. Open **Lab**, run the 24 questions and inspect the example about European latency. A study-wide median does not establish a regional result.
 
-**Search local** filters a starter collection of 20 arXiv abstracts and any papers you add. **Search live arXiv** sends the search query to the [Render search API](https://compute-crew-search.onrender.com/healthz) and retrieves up to 20 papers. The first query may take a minute after inactivity. Saved items, pasted abstracts and keyword matching stay in your browser. The account backend, semantic models and distributed workers run separately and are not part of the public deployment.
+**Search local** filters a starter collection of 20 arXiv abstracts and any papers you add. **Search live arXiv** sends the search query to the [Render search API](https://compute-crew-search.onrender.com/healthz) and retrieves up to 20 papers. The first query may take a minute after inactivity. Saved items, pasted abstracts and keyword matching stay in your browser. For semantic search, open a paper and choose **Semantic · MiniLM**. The browser downloads about 33 MB on first use and runs MiniLM locally via ONNX Runtime Web. The server-side Qwen evaluation, accounts and Kafka workers run separately. The walkthrough predates this update.
 
-## What changed when we added a model?
+## Evidence checks
+
+The retrieval filter now checks for matching qualifiers such as location and time before returning a passage. In the [updated test](backend/eval/guarded-results.json), unsupported matches fell from 4 to 0 on eight unanswerable questions for MiniLM + Qwen and from 3 to 0 for keyword search. Correct answers held at 14/16 and 11/16 respectively. In a separate targeted synthetic regression set, semantic misses on unanswerable questions fell from 7/8 to 0/8 with 8/8 correct on answerable questions. These small development sets measure the backend only. The browser uses MiniLM alone. Literal checks may reject paraphrases and cannot prove a claim.
+
+Set SEARCH_REDIS_URL on the search service to cache public arXiv metadata for ten minutes. X-Crew-Cache reports MISS, HIT or BYPASS. Kafka remains local.
+
+## Initial baseline before qualifier checks
 
 On four synthetic documents, MiniLM and Qwen retrieved three more correct answers while also returning one more unsupported match. Keyword search remains the default. A broader evaluation on unseen papers is needed before changing that decision.
 

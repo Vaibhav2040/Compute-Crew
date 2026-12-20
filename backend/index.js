@@ -1,3 +1,4 @@
+import {closeSearchCache} from "./search-cache.mjs";
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -41,6 +42,7 @@ const server = app.listen(Number(process.env.PORT || 5000),()=>{
   console.log("Compute Crew listening on",server.address().port);
 });
 process.once("SIGTERM",()=>server.close(async()=>{
+  closeSearchCache();
   await closeJobs?.();
   if (!searchOnly) await mongoose.disconnect();
 }));

@@ -1,0 +1,6 @@
+[
+ {"id":"storage","sentences":["The cache hit rate was 70% in Brazil.","Reads finished in 12 milliseconds."],"questions":[["What was the cache hit rate in Brazil?",0],["What was the cache hit rate in Argentina?",null],["What was the cache hit rate?",0],["How fast were reads in Norway?",null]]},
+ {"id":"sleep","sentences":["Sleep duration averaged eight hours among teenagers.","Sleep duration increased after treatment."],"questions":[["What was sleep duration among teenagers?",0],["What was sleep duration among infants?",null],["Did sleep duration increase after treatment?",1],["Did sleep duration increase before treatment?",null]]},
+ {"id":"transport","sentences":["Bus traffic fell during school holidays.","Rail delays reached 18 minutes in 2024."],"questions":[["Did bus traffic fall during school holidays?",0],["Did bus traffic fall during rush hour?",null],["How long were rail delays in 2024?",1],["How long were rail delays in 2021?",null]]},
+ {"id":"models","sentences":["The model achieved 86% precision on the training set.","Precision reached 77% on the test set."],"questions":[["What was precision on the training set?",0],["What was precision on the test set?",1],["What was precision on the development set?",null],["What was precision for German speakers?",null]]}
+]

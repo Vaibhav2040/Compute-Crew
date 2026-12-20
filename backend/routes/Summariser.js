@@ -1,3 +1,4 @@
+import {searchCached} from "../search-cache.mjs";
 import { evidenceModels } from "../providers.mjs";
 import { semanticAnswer } from "../semantic.mjs";
 import { findEvidence } from "../evidence.mjs";
@@ -45,16 +46,11 @@ router.get("/research-list", async (req, res) => {
     const apiUrl = `https://export.arxiv.org/api/query?search_query=all:${encodeURIComponent(searchTerm)}&max_results=20`;
   
     try {
-      const xml = await arxivBytes(apiUrl,2_000_000);
-      
-      xml2js.parseString(xml.toString("utf8"), { explicitArray: false }, (err, result) => {
-        if (err) {
-          console.error("XML Parse Error:", err);
-          return res.status(500).json({ error: "Failed to parse response" });
-        }
-  
+      const {rows,state}=await searchCached(searchTerm,async()=>{
+        const xml = await arxivBytes(apiUrl,2_000_000);
+        const result = await xml2js.parseStringPromise(xml.toString("utf8"),{explicitArray:false});
         const entries = result?.feed?.entry;
-        if (!entries) return res.json([]);
+        if (!entries) return [];
         const papers = Array.isArray(entries) ? entries : [entries];
   
         const formatted = papers.filter(paper => paper?.title && paper.author).map(paper => ({
@@ -67,8 +63,9 @@ router.get("/research-list", async (req, res) => {
           summary: paper.summary?.trim()
         }));
   
-        res.json(formatted);
+        return formatted;
       });
+      res.set("X-Crew-Cache",state).json(rows);
     } catch (error) {
       console.error("arXiv API Error:", error.message);
       res.status(500).json({ error: "Failed to fetch research papers" });

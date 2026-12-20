@@ -1,0 +1,32 @@
+[
+  {
+    "mode": "keyword",
+    "node": "v24.24.0",
+    "cases": 16,
+    "hits": 8,
+    "answerable": 8,
+    "falseAnswers": 0,
+    "unanswerable": 8,
+    "verifiedTopQuotes": 8,
+    "p50ms": 0.02,
+    "p95ms": 14.933,
+    "failures": []
+  },
+  {
+    "mode": "semantic",
+    "node": "v24.24.0",
+    "cases": 16,
+    "models": [
+      "all-MiniLM-L6-v2",
+      "Qwen2.5-0.5B-Instruct"
+    ],
+    "hits": 8,
+    "answerable": 8,
+    "falseAnswers": 0,
+    "unanswerable": 8,
+    "verifiedTopQuotes": 8,
+    "p50ms": 26.525,
+    "p95ms": 483.049,
+    "failures": []
+  }
+]

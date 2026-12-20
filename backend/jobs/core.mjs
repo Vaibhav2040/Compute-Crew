@@ -50,7 +50,7 @@ export function jobs(store, publish, run = analyze, sleep = wait) {
       Boolean(process.env.OPENAI_API_KEY)
     ] : [];
     const calls = [...(record.calls ?? [])];
-    const key = createHash("sha256").update(JSON.stringify([owner,input,policy])).digest("hex");
+    const key = createHash("sha256").update(JSON.stringify(["scope-v1",owner,input,policy])).digest("hex");
     const cached = await store.cached(key);
     if (cached) {
       await store.swap(id,record,{owner,state:"completed",attempts:record.attempts,cached:true,result:{...cached,usage:usage(calls)}});

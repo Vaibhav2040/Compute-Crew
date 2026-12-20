@@ -1,0 +1,83 @@
+[
+  {
+    "mode": "keyword",
+    "node": "v24.24.0",
+    "cases": 24,
+    "hits": 11,
+    "answerable": 16,
+    "falseAnswers": 0,
+    "unanswerable": 8,
+    "verifiedTopQuotes": 11,
+    "p50ms": 0.024,
+    "p95ms": 0.106,
+    "failures": [
+      {
+        "id": "serving",
+        "question": "What was the typical response time?",
+        "gold": 0,
+        "quote": null,
+        "correct": false
+      },
+      {
+        "id": "wearables",
+        "question": "How large was the cohort?",
+        "gold": 0,
+        "quote": null,
+        "correct": false
+      },
+      {
+        "id": "classification",
+        "question": "What fraction of test predictions were correct?",
+        "gold": 1,
+        "quote": null,
+        "correct": false
+      },
+      {
+        "id": "energy",
+        "question": "How long did the battery last?",
+        "gold": 0,
+        "quote": null,
+        "correct": false
+      },
+      {
+        "id": "energy",
+        "question": "What was the runtime on a single charge?",
+        "gold": 0,
+        "quote": null,
+        "correct": false
+      }
+    ]
+  },
+  {
+    "mode": "semantic",
+    "node": "v24.24.0",
+    "cases": 24,
+    "models": [
+      "all-MiniLM-L6-v2",
+      "Qwen2.5-0.5B-Instruct"
+    ],
+    "hits": 14,
+    "answerable": 16,
+    "falseAnswers": 0,
+    "unanswerable": 8,
+    "verifiedTopQuotes": 14,
+    "p50ms": 198.684,
+    "p95ms": 331.223,
+    "failures": [
+      {
+        "id": "wearables",
+        "question": "How large was the cohort?",
+        "gold": 0,
+        "quote": null,
+        "correct": false
+      },
+      {
+        "id": "energy",
+        "question": "What was the runtime on a single charge?",
+        "gold": 0,
+        "quote": null,
+        "correct": false
+      }
+    ]
+  }
+]

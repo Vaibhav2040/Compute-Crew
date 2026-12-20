@@ -13,6 +13,7 @@ export function findEvidence(text, question) {
     for (const { segment, index } of segmenter.segment(text)) {
       const quote = segment.trim();
       if (!quote || quote.length > 1500) continue;
+      if (!supportsScope(question,quote)) continue;
       const words = terms(quote);
       const matches = [...query].filter(word => words.has(word)).length;
       if (matches < Math.ceil(query.size * 0.6)) continue;
@@ -22,4 +23,24 @@ export function findEvidence(text, question) {
   }
   passages.sort((a,b) => b.matches - a.matches || a.start - b.start);
   return { status: passages.length ? "matches" : "no_match", passages: passages.slice(0,3) };
+}
+
+// A topical match does not establish a population, place or time period.
+// Require the explicit restriction in the same sentence, including its relation.
+export function supportsScope(question, quote) {
+  const words = s => s.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  const q = words(question), source = words(quote);
+  const cues = new Set(["in","among","during","before","after","for","on","within","between","under","over"]);
+  const skip = new Set(["a","an","the"]);
+  const stop = new Set(["what","which","how","where","when","who","did","was","is","were","does","do","and","or"]);
+  for(let i=0;i<q.length;i++) {
+    if (!cues.has(q[i])) continue;
+    const scope=[];
+    for(let j=i+1;j<q.length && !stop.has(q[j]) && !cues.has(q[j]);j++)
+      if (!skip.has(q[j])) scope.push(q[j]);
+    if (!scope.length) continue;
+    if (!scope.every(term=>source.includes(term))) return false;
+    if (["before","after","under","over"].includes(q[i]) && !source.includes(q[i])) return false;
+  }
+  return true;
 }

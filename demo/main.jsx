@@ -74,19 +74,38 @@ function Reader({ paper, close, record, previous }) {
   useEffect(() => {
     if (citation) contextRef.current?.scrollIntoView({ block: "nearest" });
   }, [citation]);
+  const [mode, setMode]=useState("keyword");
+  const [busy, setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const worker=useRef(null);
+  const timer=useRef(null);
+  function stop(){
+    worker.current?.terminate();
+    worker.current=null;
+    clearTimeout(timer.current);
+    setBusy(false);
+  }
+  useEffect(()=>()=>{worker.current?.terminate();clearTimeout(timer.current);},[]);
   function ask(e) {
     e.preventDefault();
-    if (!question.trim()) return;
-    setCitation(null);
-    record({
-      paper,
-      question,
-      mode: "keyword",
-      view: "Abstract",
-      result: findEvidence(paper.summary, question),
-      at: Date.now(),
-    });
-    setQuestion("");
+    if (!question.trim() || busy) return;
+    setError("");setCitation(null);
+    const complete=result=>{
+      clearTimeout(timer.current);
+      setBusy(false);
+      record({paper,question,mode,view:"Abstract",result,at:Date.now()});
+      setQuestion("");
+    };
+    if(mode==="keyword")return complete(findEvidence(paper.summary,question));
+    setBusy(true);
+    function fail(){stop();setError("Semantic search could not finish. Try a shorter abstract or keyword search.");}
+    try{
+      worker.current??=new Worker("./semantic-worker.mjs",{type:"module"});
+      worker.current.onmessage=({data})=>data.error?fail():complete(data);
+      worker.current.onerror=fail;
+      timer.current=setTimeout(fail,90000);
+      worker.current.postMessage({text:paper.summary,question});
+    }catch{fail()}
   }
   return (
     <section
@@ -125,7 +144,7 @@ function Reader({ paper, close, record, previous }) {
                 <button
                   className="active"
                   key={t}
-                  onClick={() => setQuestion(t)}
+                  disabled={busy} onClick={() => setQuestion(t)}
                 >
                   {t}
                 </button>
@@ -133,7 +152,7 @@ function Reader({ paper, close, record, previous }) {
           </div>
           <form onSubmit={ask}>
             <textarea
-              maxLength={500}
+              maxLength={500} disabled={busy}
 
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
@@ -141,12 +160,18 @@ function Reader({ paper, close, record, previous }) {
               aria-label="Question"
             />
             <div className="cw-line">
-              <button className="primary" disabled={!question.trim()}>
+              <select aria-label="Search method" value={mode} disabled={busy} onChange={e=>{setMode(e.target.value);setError("");}}>
+                  <option value="keyword">Keyword</option>
+                  <option value="MiniLM">Semantic · MiniLM</option>
+                </select>
+              <button className="primary" disabled={busy||!question.trim()}>
                 Find passages <ArrowForward />
               </button>
             </div>
           </form>
-          <small>Keyword matching · Runs in this browser</small>
+          <small>{mode==="keyword"?"Keyword matching · Runs in this browser":"Ranks passages by meaning on this device. First use downloads about 33 MB. Check context before citing."}</small>
+          {busy&&<button onClick={stop}>Searching on device… Cancel</button>}
+          {error&&<p role="status">{error}</p>}
           {citation && (
             <div className="cw-context" ref={contextRef}>
               <button onClick={() => setCitation(null)}>

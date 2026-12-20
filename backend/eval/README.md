@@ -72,3 +72,5 @@ The evaluation uses the same 24 development cases as the browser lab. Do not
 interpret this as an independent quality estimate. For an existing pair of
 servers set EVIDENCE_RUNTIME=llama.cpp and supply both model aliases in the
 application environment. The default runtime remains Ollama.
+
+Run bash backend/eval/llama.sh --scope with the same model settings for the targeted synthetic regression set. Compare scope-before.json and scope-after.json. The original 24-question results after filtering are in guarded-results.json.

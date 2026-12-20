@@ -19,3 +19,9 @@ test("rank then cap", () => {
   assert.equal(hits.length,3);
   assert.equal(hits[0].quote,"Model accuracy fell.");
 });
+test("withhold missing subgroup and time constraints",()=>{
+  const text="Precision improved after training in France.";
+  for(const q of ["Precision in Spain?", "Precision before training?", "Precision for beginners?"])
+    assert.equal(findEvidence(text,q).status,"no_match");
+  assert.equal(findEvidence(text,"Precision in France?").status,"matches");
+});

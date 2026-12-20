@@ -1,3 +1,4 @@
+import { supportsScope } from "./evidence.mjs";
 import { evidenceModels, usage } from "./providers.mjs";
 
 // Keep the evaluation runner local even on cloud-enabled deployments.
@@ -49,7 +50,7 @@ async function retrieve(text, question, models) {
       const v = unit(vectors[j]);
       if (v.length !== q.length) throw Error("Dimension mismatch");
       const score = v.reduce((s,x,k)=>s+x*q[k],0);
-      if (score >= 0.45) best.push({...chunk,score});
+      if (score >= 0.45 && supportsScope(question,chunk.quote)) best.push({...chunk,score});
     });
   }
   const top = best.sort((a,b)=>b.score-a.score).slice(0,5);
