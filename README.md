@@ -2,7 +2,7 @@
 
 **Find the passage behind a research claim.** Search an abstract, inspect the matching sentence in context, and compare it with another paper. The evaluation lab shows where a correctly quoted sentence can still be the wrong answer.
 
-[Try the public demo](https://compute-crew.sugaryhinny1026.chatgpt.site) · [Explore performance](https://compute-crew.sugaryhinny1026.chatgpt.site/#performance) · [Watch the 38-second walkthrough](https://compute-crew.sugaryhinny1026.chatgpt.site/walkthrough.mp4) · [Inspect the model results](backend/eval/guarded-results.json)
+[Try the public demo](https://compute-crew.sugaryhinny1026.chatgpt.site) · [Explore performance](https://compute-crew.sugaryhinny1026.chatgpt.site/#performance) · [Read the engineering case study](CASE_STUDY.md) · [Watch the 38-second walkthrough](https://compute-crew.sugaryhinny1026.chatgpt.site/walkthrough.mp4) · [Inspect the model results](backend/eval/guarded-results.json)
 
 ## Try it in a minute
 
