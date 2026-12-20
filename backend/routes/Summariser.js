@@ -1,3 +1,4 @@
+import { findEvidence } from "../evidence.mjs";
 import express from "express";
 import axios from "axios";
 import xml2js from "xml2js";
@@ -161,6 +162,10 @@ router.get("/research-list", async (req, res) => {
   // Step 1: Extract PDF Text and pass to summarizer
   router.post("/extract-pdf-text", async (req, res) => {
     const { pdfUrl } = req.body;
+    const { question } = req.body;
+    if (question !== undefined && (typeof question !== "string" || !question.trim() || question.length > 500)) {
+      return res.status(400).json({ error: "Expected a question of 1–500 characters." });
+    }
   
     if (!pdfUrl) {
       return res.status(400).json({ error: "PDF URL is required." });
@@ -177,6 +182,9 @@ router.get("/research-list", async (req, res) => {
   
       fs.unlinkSync(filePath);
   
+      if (question !== undefined) {
+        return res.json({ pdfUrl, ...findEvidence(pdfData.text, question) });
+      }
       const summary = await summarizeText(pdfData.text);
       console.log("Summary final: ", summary);
       res.json({ summary });
