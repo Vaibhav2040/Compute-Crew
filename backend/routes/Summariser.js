@@ -1,3 +1,4 @@
+import { localModels, semanticAnswer } from "../semantic.mjs";
 import { findEvidence } from "../evidence.mjs";
 import express from "express";
 import axios from "axios";
@@ -171,7 +172,12 @@ router.get("/research-list", async (req, res) => {
       return res.status(400).json({ error: "PDF URL is required." });
     }
   
-    const filePath = path.join(process.cwd(), `temp-${Date.now()}.pdf`);
+    const semantic = req.body.mode === "semantic";
+    if (semantic && !question) return res.status(400).json({ error: "Question required" });
+    const models = semantic && localModels();
+    if (semantic && !models) return res.status(503).json({ error: "Local models disabled" });
+
+    const filePath = path.join(process.cwd(), `temp-${crypto.randomUUID()}.pdf`);
   
     try {
       const response = await axios.get(pdfUrl, { responseType: "stream" });
@@ -182,6 +188,14 @@ router.get("/research-list", async (req, res) => {
   
       fs.unlinkSync(filePath);
   
+      if (semantic) {
+        try {
+          const result = await semanticAnswer(pdfData.text, question, models);
+          return res.status(result.status === "too_long" ? 413 : 200).json({ pdfUrl, ...result });
+        } catch {
+          return res.status(502).json({ error: "Local inference failed" });
+        }
+      }
       if (question !== undefined) {
         return res.json({ pdfUrl, ...findEvidence(pdfData.text, question) });
       }
