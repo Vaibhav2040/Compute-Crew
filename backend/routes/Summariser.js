@@ -32,7 +32,7 @@ function getRandomQuery() {
 // Route to search for papers
 router.get("/research-list", async (req, res) => {
     const searchTerm = req.query.q?.trim() || getRandomQuery();
-    const apiUrl = `http://export.arxiv.org/api/query?search_query=all:${encodeURIComponent(searchTerm)}&max_results=20`;
+    const apiUrl = `https://export.arxiv.org/api/query?search_query=all:${encodeURIComponent(searchTerm)}&max_results=20`;
   
     try {
       const response = await axios.get(apiUrl);
@@ -43,16 +43,17 @@ router.get("/research-list", async (req, res) => {
           return res.status(500).json({ error: "Failed to parse response" });
         }
   
-        const entries = result.feed.entry;
+        const entries = result?.feed?.entry;
+        if (!entries) return res.json([]);
         const papers = Array.isArray(entries) ? entries : [entries];
   
-        const formatted = papers.map(paper => ({
+        const formatted = papers.filter(paper => paper?.title && paper.author).map(paper => ({
           title: paper.title.trim(),
           published: paper.published,
           authors: Array.isArray(paper.author)
             ? paper.author.map(a => a.name)
             : [paper.author.name],
-          pdfUrl: paper.link.find(link => link.$.type === "application/pdf")?.$.href,
+          pdfUrl: [paper.link].flat().find(link => link?.$?.type === "application/pdf")?.$.href || paper.id?.replace("/abs/", "/pdf/"),
           summary: paper.summary?.trim()
         }));
   
@@ -161,6 +162,21 @@ router.get("/research-list", async (req, res) => {
 // return `<ul>${formatted}</ul>`;
 //   }
   
+router.post("/abstract-evidence", (req,res) => {
+  const {text,question} = req.body ?? {};
+  if (typeof text !== "string" || !text.trim() || text.length > 20000 ||
+      typeof question !== "string" || !question.trim() || question.length > 500)
+    return res.status(400).json({error:"Invalid abstract or question"});
+  return res.json(findEvidence(text,question));
+});
+
+function withContext(result,text) {
+  return {...result,passages:(result.passages || []).map(hit=>({
+    ...hit, before:text.slice(Math.max(0,hit.start-160),hit.start),
+    after:text.slice(hit.end,hit.end+160)
+  }))};
+}
+
   // Step 1: Extract PDF Text and pass to summarizer
   router.post("/extract-pdf-text", async (req, res) => {
     const { pdfUrl } = req.body;
@@ -192,13 +208,13 @@ router.get("/research-list", async (req, res) => {
       if (semantic) {
         try {
           const result = await semanticAnswer(pdfData.text, question, models);
-          return res.status(result.status === "too_long" ? 413 : 200).json({ pdfUrl, ...result });
+          return res.status(result.status === "too_long" ? 413 : 200).json({ pdfUrl, ...withContext(result,pdfData.text) });
         } catch (error) {
           return res.status(502).json({ error: "Evidence inference failed", usage:error.usage });
         }
       }
       if (question !== undefined) {
-        return res.json({ pdfUrl, ...findEvidence(pdfData.text, question) });
+        return res.json({ pdfUrl, ...withContext(findEvidence(pdfData.text, question),pdfData.text) });
       }
       const summary = await summarizeText(pdfData.text);
       console.log("Summary final: ", summary);
