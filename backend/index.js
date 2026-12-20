@@ -14,6 +14,12 @@ app.disable("x-powered-by");
 app.use(cors({origin:process.env.FRONTEND_ORIGIN || "http://localhost:3000"}));
 app.use(express.json({limit:"100kb"}));
 app.get("/healthz", (_req,res)=>{
+  // The portfolio checks search readiness without access to other routes.
+  if (searchOnly) {
+    res.vary("Origin");
+    const portfolio = "https://vaibhav-patel.sugaryhinny1026.chatgpt.site";
+    if (_req.get("Origin") === portfolio) res.set("Access-Control-Allow-Origin", portfolio);
+  }
   const ready = searchOnly || mongoose.connection.readyState === 1;
   res.status(ready ? 200 : 503).json({ready, mode:searchOnly?"search":"accounts"});
 });
