@@ -1,0 +1,22 @@
+[
+  {
+    "id":"serving",
+    "sentences":["Median latency was 42 milliseconds.","Throughput reached 180 requests per second.","Caching did not improve accuracy."],
+    "questions":[["What was median latency?",0],["What was the typical response time?",0],["What throughput was reached?",1],["Did caching improve accuracy?",2],["What was the median latency in Europe?",null],["What was the memory budget?",null]]
+  },
+  {
+    "id":"wearables",
+    "sentences":["The trial enrolled 84 participants.","Sensors sampled at 50 Hz.","The team excluded recordings with missing timestamps."],
+    "questions":[["How many participants enrolled?",0],["How large was the cohort?",0],["At what rate were sensors sampled?",1],["Which recordings were excluded?",2],["How many participants enrolled in Canada?",null],["Was the protocol randomized?",null]]
+  },
+  {
+    "id":"classification",
+    "sentences":["The validation split contained 300 images.","Test accuracy reached 91.2%.","Augmentation reduced recall for rare classes."],
+    "questions":[["How many images were in the validation split?",0],["What fraction of test predictions were correct?",1],["What was test accuracy?",1],["Did augmentation increase recall for rare classes?",2],["What was test accuracy for adults?",null],["What optimizer was used?",null]]
+  },
+  {
+    "id":"energy",
+    "sentences":["The battery lasted 14 hours.","Peak power was 8 watts.","Cooling did not reduce energy consumption."],
+    "questions":[["How long did the battery last?",0],["What was the runtime on a single charge?",0],["What was peak power?",1],["Did cooling reduce energy consumption?",2],["What was peak power in winter?",null],["What was the device price?",null]]
+  }
+]
