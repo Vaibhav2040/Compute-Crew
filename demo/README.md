@@ -16,4 +16,4 @@ The workflow builds the demo artifact. Publishing to the live site is separate.
 
 The full application remains on the development branch. It needs a JWT secret,
 MongoDB and optional worker services. Do not deploy the full backend with the
-demo. The PDF download path still needs host, redirect and resource controls.
+demo. See the deployment checklist for remaining production controls.

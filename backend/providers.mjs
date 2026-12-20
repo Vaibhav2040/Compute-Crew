@@ -19,6 +19,7 @@ export function evidenceModels(env = process.env, request = fetch) {
   const inputRate = rate(env.EVIDENCE_INPUT_USD_PER_M);
   const outputRate = rate(env.EVIDENCE_OUTPUT_USD_PER_M);
   const calls = [];
+  const runtime = env.EVIDENCE_RUNTIME === "llama.cpp" ? "llama.cpp" : "ollama";
 
   async function post(provider, path, body, signal) {
     const paid = provider === "openai";
@@ -28,7 +29,9 @@ export function evidenceModels(env = process.env, request = fetch) {
     calls.push(entry);
     const headers = {"Content-Type":"application/json"};
     if (paid) headers.Authorization = "Bearer " + env.OPENAI_API_KEY;
-    const response = await request((paid?cloud:local)+path, {
+    const loopback = runtime==="llama.cpp"
+      ? "http://127.0.0.1:"+(embedding?8081:8082)+"/v1/" : local;
+    const response = await request((paid?cloud:loopback)+path, {
       method:"POST",redirect:"error",headers,body:JSON.stringify(body),signal
     });
     if (!response.ok) throw Error("Inference failed");
@@ -44,15 +47,15 @@ export function evidenceModels(env = process.env, request = fetch) {
   return {
     calls,
     async vectors(input, signal) {
-      const {data} = await post("ollama","embeddings",{model:embed,input},signal);
+      const {data} = await post(runtime,"embeddings",{model:embed,input},signal);
       const rows = data.sort((a,b)=>a.index-b.index);
       if (rows.length!==input.length || rows.some((r,i)=>r.index!==i))
         throw Error("Invalid embedding order");
       return rows.map(r=>r.embedding);
     },
     async select(question, passages, signal, ambiguous=false) {
-      const order = !enabled ? ["ollama"] :
-        ambiguous ? ["openai","ollama"] : ["ollama","openai"];
+      const order = !enabled ? [runtime] :
+        ambiguous ? ["openai",runtime] : [runtime,"openai"];
       for (const provider of order) {
         signal.throwIfAborted();
         try {

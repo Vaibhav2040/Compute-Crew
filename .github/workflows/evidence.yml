@@ -12,6 +12,8 @@ jobs:
           node-version: 24
       - run: node --test backend/*.test.mjs
       - run: node --check backend/routes/Summariser.js
+      - run: npm ci --prefix backend --ignore-scripts
+      - run: node --test backend/integration/staging.mjs
       - run: npm ci --prefix backend/jobs --ignore-scripts
       - run: node --test backend/jobs/*.test.mjs
       - run: node backend/eval/run.mjs --check

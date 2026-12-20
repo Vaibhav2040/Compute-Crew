@@ -315,6 +315,7 @@ function Workspace() {
           })}
         </nav>
         <div className="cw-bottom">
+          <a href="https://compute-crew.sugaryhinny1026.chatgpt.site/walkthrough.mp4" target="_blank" rel="noreferrer">Walkthrough <OpenInNew /></a>
           <button onClick={() => toggle(!dark)}>
             {dark ? <LightModeOutlined /> : <DarkModeOutlined />}
             {dark ? "Light" : "Dark"} mode

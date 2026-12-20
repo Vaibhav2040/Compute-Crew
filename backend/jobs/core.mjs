@@ -45,7 +45,7 @@ export function jobs(store, publish, run = analyze, sleep = wait) {
     if (!record?.input) return; // expired or terminal message replay
     const {input,owner} = record;
     const policy = input.mode==="semantic" ? [
-      process.env.EVIDENCE_EMBED_MODEL, process.env.EVIDENCE_CHAT_MODEL,
+      process.env.EVIDENCE_RUNTIME, process.env.EVIDENCE_EMBED_MODEL, process.env.EVIDENCE_CHAT_MODEL,
       process.env.EVIDENCE_ALLOW_OPENAI, process.env.EVIDENCE_OPENAI_MODEL,
       Boolean(process.env.OPENAI_API_KEY)
     ] : [];

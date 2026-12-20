@@ -1,0 +1,132 @@
+[
+  {
+    "mode": "keyword",
+    "node": "v24.24.0",
+    "cases": 24,
+    "hits": 11,
+    "answerable": 16,
+    "falseAnswers": 3,
+    "unanswerable": 8,
+    "verifiedTopQuotes": 14,
+    "p50ms": 0.016,
+    "p95ms": 0.059,
+    "failures": [
+      {
+        "id": "serving",
+        "question": "What was the typical response time?",
+        "gold": 0,
+        "quote": null,
+        "correct": false
+      },
+      {
+        "id": "serving",
+        "question": "What was the median latency in Europe?",
+        "gold": null,
+        "quote": "Median latency was 42 milliseconds.",
+        "correct": false
+      },
+      {
+        "id": "wearables",
+        "question": "How large was the cohort?",
+        "gold": 0,
+        "quote": null,
+        "correct": false
+      },
+      {
+        "id": "classification",
+        "question": "What fraction of test predictions were correct?",
+        "gold": 1,
+        "quote": null,
+        "correct": false
+      },
+      {
+        "id": "classification",
+        "question": "What was test accuracy for adults?",
+        "gold": null,
+        "quote": "Test accuracy reached 91.2%.",
+        "correct": false
+      },
+      {
+        "id": "energy",
+        "question": "How long did the battery last?",
+        "gold": 0,
+        "quote": null,
+        "correct": false
+      },
+      {
+        "id": "energy",
+        "question": "What was the runtime on a single charge?",
+        "gold": 0,
+        "quote": null,
+        "correct": false
+      },
+      {
+        "id": "energy",
+        "question": "What was peak power in winter?",
+        "gold": null,
+        "quote": "Peak power was 8 watts.",
+        "correct": false
+      }
+    ]
+  },
+  {
+    "mode": "semantic",
+    "node": "v24.24.0",
+    "cases": 24,
+    "models": [
+      "all-MiniLM-L6-v2",
+      "Qwen2.5-0.5B-Instruct"
+    ],
+    "hits": 14,
+    "answerable": 16,
+    "falseAnswers": 4,
+    "unanswerable": 8,
+    "verifiedTopQuotes": 18,
+    "p50ms": 234.926,
+    "p95ms": 328.782,
+    "failures": [
+      {
+        "id": "serving",
+        "question": "What was the median latency in Europe?",
+        "gold": null,
+        "quote": "Median latency was 42 milliseconds.",
+        "correct": false
+      },
+      {
+        "id": "wearables",
+        "question": "How large was the cohort?",
+        "gold": 0,
+        "quote": null,
+        "correct": false
+      },
+      {
+        "id": "wearables",
+        "question": "How many participants enrolled in Canada?",
+        "gold": null,
+        "quote": "The trial enrolled 84 participants.",
+        "correct": false
+      },
+      {
+        "id": "classification",
+        "question": "What was test accuracy for adults?",
+        "gold": null,
+        "quote": "Test accuracy reached 91.2%.",
+        "correct": false
+      },
+      {
+        "id": "energy",
+        "question": "What was the runtime on a single charge?",
+        "gold": 0,
+        "quote": null,
+        "correct": false
+      },
+      {
+        "id": "energy",
+        "question": "What was peak power in winter?",
+        "gold": null,
+        "quote": "Peak power was 8 watts.",
+        "correct": false
+      }
+    ]
+  }
+]

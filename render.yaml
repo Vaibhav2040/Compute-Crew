@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: compute-crew-search
+    runtime: node
+    plan: free
+    branch: v2/evidence-retrieval
+    rootDir: backend
+    buildCommand: npm ci --ignore-scripts
+    startCommand: node index.js
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: CREW_SEARCH_ONLY
+        value: "1"
+      - key: FRONTEND_ORIGIN
+        value: https://compute-crew.sugaryhinny1026.chatgpt.site

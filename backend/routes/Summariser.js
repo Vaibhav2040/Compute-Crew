@@ -4,12 +4,8 @@ import { findEvidence } from "../evidence.mjs";
 import express from "express";
 import axios from "axios";
 import xml2js from "xml2js";
-import https from "https";
 import { createRequire } from "module";
-import fs from "fs";
-import path from "path";
 import crypto from "crypto";
-import { pipeline } from "stream/promises";
 import Summaries from "../models/Summaries.js";
 const require = createRequire(import.meta.url);
 const pdfParse = require("pdf-parse");
@@ -29,15 +25,29 @@ function getRandomQuery() {
     ];
     return topics[Math.floor(Math.random() * topics.length)];
   }
+async function arxivBytes(url,limit) {
+  const response = await fetch(url,{redirect:"error",signal:AbortSignal.timeout(20000)});
+  if (!response.ok || !response.body) throw Error("arXiv returned HTTP "+response.status);
+  const chunks=[];
+  let bytes=0;
+  for await (const chunk of response.body) {
+    bytes += chunk.length;
+    if (bytes > limit) throw Error("arXiv response exceeds limit");
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
 // Route to search for papers
 router.get("/research-list", async (req, res) => {
+    if (req.query.q !== undefined && (typeof req.query.q !== "string" || req.query.q.length > 300)) return res.sendStatus(400);
     const searchTerm = req.query.q?.trim() || getRandomQuery();
     const apiUrl = `https://export.arxiv.org/api/query?search_query=all:${encodeURIComponent(searchTerm)}&max_results=20`;
   
     try {
-      const response = await axios.get(apiUrl);
+      const xml = await arxivBytes(apiUrl,2_000_000);
       
-      xml2js.parseString(response.data, { explicitArray: false }, (err, result) => {
+      xml2js.parseString(xml.toString("utf8"), { explicitArray: false }, (err, result) => {
         if (err) {
           console.error("XML Parse Error:", err);
           return res.status(500).json({ error: "Failed to parse response" });
@@ -185,26 +195,21 @@ function withContext(result,text) {
       return res.status(400).json({ error: "Expected a question of 1–500 characters." });
     }
   
-    if (!pdfUrl) {
-      return res.status(400).json({ error: "PDF URL is required." });
-    }
-  
+    const match = typeof pdfUrl === "string" && /^https?:\/\/(?:www\.)?arxiv\.org\/pdf\/((?:[0-9]{4}\.[0-9]{4,5}|[a-zA-Z.-]+\/[0-9]{7})(?:v[0-9]+)?)(?:\.pdf)?$/.exec(pdfUrl);
+    if (!match) return res.status(400).json({error:"Select an arXiv PDF"});
+    const sourceUrl = "https://arxiv.org/pdf/" + match[1];
+
     const semantic = req.body.mode === "semantic";
     if (semantic && !question) return res.status(400).json({ error: "Question required" });
     const models = semantic && evidenceModels();
     if (semantic && !models) return res.status(503).json({ error: "Local models disabled" });
 
-    const filePath = path.join(process.cwd(), `temp-${crypto.randomUUID()}.pdf`);
-  
     try {
-      const response = await axios.get(pdfUrl, { responseType: "stream" });
-      await pipeline(response.data, fs.createWriteStream(filePath));
-  
-      const dataBuffer = fs.readFileSync(filePath);
-      const pdfData = await pdfParse(dataBuffer);
-  
-      fs.unlinkSync(filePath);
-  
+      const data = await arxivBytes(sourceUrl,12*1024*1024);
+      if (data.subarray(0,5).toString() !== "%PDF-") return res.sendStatus(415);
+      const pdfData = await pdfParse(data, {max:100});
+      if (pdfData.numpages > 100) return res.status(413).json({error:"Paper exceeds 100 pages"});
+
       if (semantic) {
         try {
           const result = await semanticAnswer(pdfData.text, question, models);
@@ -217,7 +222,7 @@ function withContext(result,text) {
         return res.json({ pdfUrl, ...withContext(findEvidence(pdfData.text, question),pdfData.text) });
       }
       const summary = await summarizeText(pdfData.text);
-      console.log("Summary final: ", summary);
+
       res.json({ summary });
   
     } catch (error) {
