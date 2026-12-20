@@ -11,6 +11,10 @@ dotenv.config();
 const app = express();
 app.use(express.json());
 app.use(cors());
+if (process.env.ENABLE_EVIDENCE_JOBS === "1") {
+  const { mount } = await import("./jobs/api.mjs");
+  await mount(summaryRoutes);
+}
 // Connect to MongoDB
 connectDB();
 

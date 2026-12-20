@@ -1,0 +1,17 @@
+{
+  "name": "compute-crew-jobs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node worker.mjs",
+    "test": "node --test jobs.test.mjs",
+    "smoke": "node smoke.mjs"
+  },
+  "dependencies": {
+    "ioredis": "5.6.1",
+    "kafkajs": "2.2.4"
+  },
+  "devDependencies": {
+    "express": "^4.22.3"
+  }
+}

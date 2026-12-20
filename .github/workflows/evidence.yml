@@ -12,4 +12,5 @@ jobs:
           node-version: 24
       - run: node --test backend/evidence.test.mjs backend/semantic.test.mjs
       - run: node --check backend/routes/Summariser.js
+      - run: node --test backend/jobs/jobs.test.mjs
       - run: node backend/eval/run.mjs --check
