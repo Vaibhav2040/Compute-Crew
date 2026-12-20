@@ -53,3 +53,7 @@ run before the cache fills.
 Keep this single-broker setup local. Jobs have no user ownership enforcement.
 Anyone with the ID can read the result. Add authentication, per-user quotas,
 tenant-scoped caching, durable recovery and encrypted transport before exposing it.
+
+## Observability and local benchmark
+
+See [monitoring instructions and measured results](monitoring/README.md).

@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Crew
+    type: file
+    options:
+      path: ${CREW_DASHBOARDS}
