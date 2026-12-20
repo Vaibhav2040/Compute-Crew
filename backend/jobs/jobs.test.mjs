@@ -45,3 +45,19 @@ test("cache uses full question and text",async()=>{
     assert.equal((await service.status(id)).cached,cached);
   }
 });
+test("retry usage is accumulated, cached work incurs no inference",async()=>{
+  let n=0;
+  const usage={calls:[{inputTokens:10,outputTokens:2,estimatedApiUsd:0.01}]};
+  const service=fixture(()=>{
+    if (++n===1) throw Object.assign(new Error("transient"),{usage});
+    return {status:"matches",usage};
+  });
+  for (const cost of [0.02,0]) {
+    const id=await service.submit({...input,mode:"semantic"});
+    await service.processJob(id);
+    const {result}=await service.status(id);
+    assert.equal(result.usage.estimatedApiUsd,cost);
+    assert.equal(result.usage.inputTokens,cost?20:0);
+  }
+  assert.equal(n,2);
+});

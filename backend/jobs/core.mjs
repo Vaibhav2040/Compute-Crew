@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import { findEvidence } from "../evidence.mjs";
-import { semanticAnswer, localModels } from "../semantic.mjs";
+import { evidenceModels, usage } from "../providers.mjs";
+import { semanticAnswer } from "../semantic.mjs";
 
 export const validId = id => /^[a-f0-9-]{36}$/.test(id);
 export function inputOf(body) {
@@ -14,7 +15,7 @@ export function inputOf(body) {
 
 export function analyze({text, question, mode}) {
   if (mode === "keyword") return findEvidence(text, question);
-  const models = localModels();
+  const models = evidenceModels();
   if (!models) throw Error("Models unavailable");
   return semanticAnswer(text, question, models);
 }
@@ -43,32 +44,42 @@ export function jobs(store, publish, run = analyze, sleep = wait) {
     let record = await store.read(id);
     if (!record?.input) return; // expired or terminal message replay
     const {input} = record;
-    const key = createHash("sha256").update(JSON.stringify(input)).digest("hex");
+    const policy = input.mode==="semantic" ? [
+      process.env.EVIDENCE_EMBED_MODEL, process.env.EVIDENCE_CHAT_MODEL,
+      process.env.EVIDENCE_ALLOW_OPENAI, process.env.EVIDENCE_OPENAI_MODEL,
+      Boolean(process.env.OPENAI_API_KEY)
+    ] : [];
+    const calls = [...(record.calls ?? [])];
+    const key = createHash("sha256").update(JSON.stringify([input,policy])).digest("hex");
     const cached = await store.cached(key);
     if (cached) {
-      await store.swap(id,record,{state:"completed",attempts:record.attempts,cached:true,result:cached});
+      await store.swap(id,record,{state:"completed",attempts:record.attempts,cached:true,result:{...cached,usage:usage(calls)}});
       return;
     }
     while (record.attempts < 3) {
-      const active = {state:"running",attempts:record.attempts+1,input};
+      const active = {state:"running",attempts:record.attempts+1,input,calls:[...calls]};
       if (!await store.swap(id,record,active)) return;
       record = active;
       let result;
       try { result = await run(input); }
-      catch {
+      catch (error) {
+        calls.push(...(error.usage?.calls ?? []));
         if (record.attempts === 3) break;
         await sleep(500 * 2 ** (record.attempts-1));
         continue;
       }
+      calls.push(...(result.usage?.calls ?? []));
       if (result.status === "too_long") {
         await store.swap(id,record,{state:"failed",attempts:record.attempts,error:"too_long"});
         return;
       }
-      await store.save(key,result);
+      const {usage: ignored, ...cacheValue} = result;
+      await store.save(key,cacheValue);
+      result = {...result,usage:usage(calls)};
       await store.swap(id,record,{state:"completed",attempts:record.attempts,cached:false,result});
       return;
     }
-    await store.swap(id,record,{state:"failed",attempts:record.attempts,error:"analysis_failed"});
+    await store.swap(id,record,{state:"failed",attempts:record.attempts,error:"analysis_failed",...(calls.length?{usage:usage(calls)}:{})});
   }
   return {submit,status,processJob};
 }

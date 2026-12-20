@@ -1,4 +1,5 @@
-import { localModels, semanticAnswer } from "../semantic.mjs";
+import { evidenceModels } from "../providers.mjs";
+import { semanticAnswer } from "../semantic.mjs";
 import { findEvidence } from "../evidence.mjs";
 import express from "express";
 import axios from "axios";
@@ -174,7 +175,7 @@ router.get("/research-list", async (req, res) => {
   
     const semantic = req.body.mode === "semantic";
     if (semantic && !question) return res.status(400).json({ error: "Question required" });
-    const models = semantic && localModels();
+    const models = semantic && evidenceModels();
     if (semantic && !models) return res.status(503).json({ error: "Local models disabled" });
 
     const filePath = path.join(process.cwd(), `temp-${crypto.randomUUID()}.pdf`);
@@ -192,8 +193,8 @@ router.get("/research-list", async (req, res) => {
         try {
           const result = await semanticAnswer(pdfData.text, question, models);
           return res.status(result.status === "too_long" ? 413 : 200).json({ pdfUrl, ...result });
-        } catch {
-          return res.status(502).json({ error: "Local inference failed" });
+        } catch (error) {
+          return res.status(502).json({ error: "Evidence inference failed", usage:error.usage });
         }
       }
       if (question !== undefined) {

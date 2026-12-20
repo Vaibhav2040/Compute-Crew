@@ -27,6 +27,8 @@ try {
     }
     assert.equal(data.state,"completed");
     assert.equal(data.cached,cached);
+    assert.equal(data.result.usage.estimatedApiUsd,0);
+    assert.equal(data.result.usage.calls.length,0);
     assert.equal(data.result.passages[0].quote,"Median latency was 42 ms.");
     console.log(data.state,{cached,attempts:data.attempts});
   }
