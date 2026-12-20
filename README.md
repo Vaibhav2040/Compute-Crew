@@ -12,6 +12,20 @@
 
 **Search local** filters a starter collection of 20 arXiv abstracts and any papers you add. **Search live arXiv** sends the search query to the [Render search API](https://compute-crew-search.onrender.com/healthz) and retrieves up to 20 papers. The first query may take a minute after inactivity. Saved items, pasted abstracts and keyword matching stay in your browser. For semantic search, open a paper and choose **Semantic · MiniLM**. The browser downloads about 33 MB on first use and runs MiniLM locally via ONNX Runtime Web. The server-side Qwen evaluation, accounts and Kafka workers run separately. The walkthrough predates this update.
 
+## When should the system return no evidence?
+
+We tested three local methods on 200 additional SQuAD 2.0 questions from paragraphs excluded from the original experiment. Each method saw the same source text. A hit requires the top sentence to contain an annotated answer at its original position.
+
+| Method | Hits on 100 answerable questions | Matches on 100 unanswerable questions ↓ |
+|---|---:|---:|
+| Keyword | 53 | 41 |
+| MiniLM + Qwen | 64 | 69 |
+| RoBERTa reader with rejection | **84** | **8** |
+
+The experimental reader declined 16 answerable questions. Its model was trained for SQuAD. Test it on research abstracts before considering a change to the public demo.
+
+[Run the local reader and reproduce validation](backend/eval/VALIDATION.md) · [All 200 results per method](backend/eval/validation-results.json)
+
 ## Retrieval benchmark · 120 questions
 
 On a fixed sample from Stanford SQuAD 2.0, the local AI pipeline found more annotated answers but also returned more unsupported passages. **Keyword search remains the default.** The browser offers MiniLM for exploring candidates. Review the surrounding text before citing a passage.

@@ -12,10 +12,22 @@ const pool = JSON.parse(bytes).data.flatMap(article =>
   article.paragraphs.flatMap(({context,qas}) => qas.map(q => ({
     ...q, context, rank:digest("crew-v1:"+q.id)
   }))));
-const sample = [false,true].flatMap(label => pool.filter(q=>q.is_impossible===label)
+const development = [false,true].flatMap(label => pool.filter(q=>q.is_impossible===label)
   .sort((a,b)=>a.rank.localeCompare(b.rank)).slice(0,60))
   .sort((a,b)=>a.rank.localeCompare(b.rank));
-assert.equal(new Set(sample.map(q=>q.id)).size,120);
+const used = new Set(development.map(q=>q.context));
+const validation = process.argv.includes("--validation");
+const sample = validation ? [false,true].flatMap(label => pool
+  .filter(q=>q.is_impossible===label && !used.has(q.context))
+  .sort((a,b)=>a.rank.localeCompare(b.rank)).slice(0,100))
+  .sort((a,b)=>a.rank.localeCompare(b.rank)) : development;
+assert.equal(new Set(sample.map(q=>q.id)).size,validation?200:120);
+if (process.argv.includes("--export")) {
+  const segmenter=new Intl.Segmenter("en",{granularity:"sentence"});
+  console.log(JSON.stringify(sample.map(({id,question,context})=>({id,question,context,
+    sentences:Array.from(segmenter.segment(context),({index,segment})=>[index,index+segment.length])}))));
+  process.exit(0);
+}
 
 const modes = {keyword:findEvidence};
 if (process.argv.includes("--live")) {
