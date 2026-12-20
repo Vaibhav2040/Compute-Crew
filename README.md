@@ -31,29 +31,86 @@ All 18 semantic quotes matched their source offsets. Four lacked evidence for a 
 
 ## Architecture
 
+### 1. Public demo and live paper search
+
+The browser searches saved papers and ranks evidence locally. Only **Search live arXiv** sends a paper search query to Render. The API caches public paper metadata for ten minutes and can fetch it directly if the cache is unavailable.
+
 ```mermaid
 flowchart TD
-  UI[React workspace] --> API[Express API]
-  API --> Papers[arXiv search and PDFs]
-  API --> DB[(MongoDB accounts and summaries)]
-  API --> Direct[Direct retrieval]
-  API -->|Job ID| Queue[Kafka]
-  API <-->|Input and status| Store[(Redis)]
-  Queue --> Worker[Evidence worker]
-  Worker <-->|Input and cache| Store
-  Worker --> Engine[Evidence engine]
-  Direct --> Engine
-  Engine --> Terms[Keyword matching]
-  Engine --> Vectors[Local embeddings]
-  Vectors --> Select[Passage selection]
-  Select --> Local[Local model]
-  Select -. Optional .-> Remote[OpenAI]
-  API --> Metrics[Prometheus]
-  Worker --> Metrics
-  Metrics --> Charts[Grafana]
+  subgraph Browser["Visitor's browser"]
+    UI["React workspace"] -->|Search collection| Local["Starter and saved abstracts"]
+    Local --> Paper["Selected abstract"]
+    UI -->|Paste text| Paper
+    Paper --> Evidence["Keyword search or MiniLM"]
+    Evidence --> View["Quotes with source context"]
+  end
+  UI -->|Live search query| API["Express API on Render"]
+  API <-->|Public metadata| Cache[("Valkey on Render")]
+  API <-->|Cache miss or bypass| Archive["arXiv"]
+  API -->|Up to 20 papers| Results["Search results"]
+  Results -->|Open paper| Paper
 ```
 
-- **Quote integrity.** The model selects a passage ID. The server copies the text from the source and verifies offsets in evaluation. A missing match is an allowed outcome.
+[Browser workspace](demo/main.jsx) · [Search cache](backend/search-cache.mjs)
+
+### 2. Distributed evidence jobs · local deployment
+
+Kafka carries only a job ID. Redis stores the input, job state and owner-specific results. The worker checks the result cache before running retrieval, so a repeat job can finish without another model call.
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant A as Express API
+  participant R as Redis
+  participant K as Kafka
+  participant W as Worker
+  C->>A: Submit job with bearer token
+  A->>R: Store queued job and owner
+  A->>K: Publish job ID
+  A-->>C: Return job ID
+  K->>W: Deliver job ID
+  W->>R: Read job and check cache
+  alt Cache hit
+    W->>R: Mark complete with cached result
+  else Cache miss
+    W->>W: Run retrieval with up to two retries
+    W->>R: Cache success and complete, or record failure
+  end
+  C->>A: Poll with job ID
+  A->>R: Read job
+  A-->>C: Return status after owner check
+```
+
+[Job lifecycle](backend/jobs/core.mjs) · [Local setup](backend/jobs/README.md) · [Prometheus and Grafana](backend/jobs/monitoring/README.md)
+
+### 3. Semantic retrieval and citation checks
+
+The demo ranks passages with MiniLM. The local evaluation adds a Qwen selection step. Both paths keep source offsets so the reader can check each quote against the original text.
+
+```mermaid
+flowchart TD
+  A["Abstract"] --> B["Split into passages and keep offsets"]
+  B --> C["Embed passages and question"]
+  Q["Question"] --> C
+  C --> D["Rank by cosine similarity and filter by scope"]
+  D --> E{"Score ≥ 0.45?"}
+  E -->|None| N["No match"]
+
+  E -->|Browser| G["Keep up to 3 passages"]
+  E -->|Local evaluation| H["Qwen selects from up to 5 passages"]
+  H --> I{"Valid passage ID?"}
+  I -->|No| N
+  I -->|Yes| J["Return exact source text and offsets"]
+  G --> J
+```
+
+For example, a paper can report overall latency without reporting latency in Europe. An exact quote proves where the text came from. The qualifier check helps catch this mismatch, but it cannot establish that every claim follows from the quote.
+
+[Browser worker](demo/semantic-worker.mjs) · [Backend retrieval](backend/semantic.mjs) · [Evaluation cases](backend/eval/cases.json)
+
+### Engineering decisions
+
+- **Quote integrity.** The backend model selects a passage ID. The server copies the text from the source and verifies offsets in evaluation. A missing match is an allowed outcome.
 - **Data handling.** Kafka carries a UUID. Redis holds the input and results with limited lifetimes. The API uses signed sessions and scopes jobs and cached results to the owner.
 - **Failure recovery.** Workers retry twice with backoff. Conditional state updates prevent completed jobs from being overwritten on replay. A crash can still repeat inference. Redis and Kafka writes are separate.
 - **Costs.** Optional cloud calls report token usage and estimated fees using configured rates. Missing prices remain unknown. Local inference avoids paid API calls but still uses compute. No hosting cost estimate has been verified.
