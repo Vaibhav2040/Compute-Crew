@@ -2,7 +2,7 @@
   "name": "compute-crew-demo",
   "private": true,
   "scripts": {
-    "build": "esbuild main.jsx --bundle --minify --outfile=dist/app.js && cp index.html dist/index.html && bash build-model.sh"
+    "build": "node benchmarks.mjs && esbuild main.jsx --bundle --minify --outfile=dist/app.js && cp index.html dist/index.html && bash build-model.sh"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",

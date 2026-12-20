@@ -1,3 +1,4 @@
+import Performance from "./Performance.jsx";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import papers from "./papers.json";
@@ -10,6 +11,7 @@ import {
   History,
   CompareArrows,
   QueryStats,
+  Speed,
   DarkModeOutlined,
   LightModeOutlined,
   ArrowForward,
@@ -20,8 +22,8 @@ import {
 } from "@mui/icons-material";
 import "./workspace.css";
 
-const tabs = ["Discover", "Saved", "Compare", "History", "Lab"];
-const icons = [Search, BookmarkBorder, CompareArrows, History, QueryStats];
+const tabs = ["Discover", "Saved", "Compare", "History", "Lab", "Performance"];
+const icons = [Search, BookmarkBorder, CompareArrows, History, QueryStats, Speed];
 const seed = "";
 function source(p) {
   return /^https?:\/\/(?:www\.)?arxiv\.org\/pdf\/[\w./-]+$/.test(p.pdfUrl || "")
@@ -287,7 +289,7 @@ function Workspace() {
   const [saved, save] = useShelf(prefix + "saved", []),
     [history, log] = useShelf(prefix + "history", []),
     [dark, toggle] = useShelf(prefix + "dark", false);
-  const [tab, go] = useState("Discover"),
+  const [tab, setTab] = useState(location.hash === "#performance" ? "Performance" : "Discover"),
     [query, type] = useState(""),
     [term, search] = useState(seed),
     [pair, choose] = useState([]),
@@ -297,6 +299,16 @@ function Workspace() {
   const [remote, setRemote] = useState(null);
   const [message, notify] = useState("");
   const request = useRef(null);
+  function go(next) {
+    setTab(next);
+    if(next==="Performance" || location.hash==="#performance")
+      window.history.pushState(null,"",location.pathname+location.search+(next==="Performance"?"#performance":""));
+  }
+  useEffect(()=>{
+    const sync=()=>setTab(location.hash==="#performance"?"Performance":"Discover");
+    window.addEventListener("hashchange",sync);
+    return ()=>window.removeEventListener("hashchange",sync);
+  },[]);
   function reset() {
     request.current?.abort();
     setRemote(null);
@@ -508,7 +520,7 @@ function Workspace() {
                 ? "Compare papers"
                 : tab === "Lab"
                   ? "Retrieval lab"
-                  : "Question history"}
+                  : tab === "Performance" ? "Performance" : "Question history"}
           </h1>
         )}
         {tab === "Discover" && message && <p role="status">{message}</p>}
@@ -623,6 +635,7 @@ function Workspace() {
           </>
         )}
         {tab === "Lab" && <Lab />}
+        {tab === "Performance" && <Performance />}
       </main>
       {reader && (
         <dialog ref={dialog} onCancel={() => open(null)}>

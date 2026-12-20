@@ -19,3 +19,9 @@ Live arXiv searches send the query to the Render search API. The rest of the dem
 The full application remains on the development branch. It needs a JWT secret,
 MongoDB and optional worker services. Do not deploy the full backend with the
 demo. See the deployment checklist for remaining production controls.
+
+## Performance dashboard
+
+[Open Performance](https://compute-crew.sugaryhinny1026.chatgpt.site/#performance) to compare the recorded validation and queue runs. Move the cutoff to reclassify saved reader candidates without running inference. Reset restores the published threshold. Cost estimates use only the two inputs on the page.
+
+The build runs `benchmarks.mjs` to combine the validation JSON and queue NDJSON from the backend directory. Download JSON exports those same records. Model outcomes describe the original 200-question run. RoBERTa rows include pre-rejection scores for replay. The download excludes calculator inputs, personal queries and browser history.
